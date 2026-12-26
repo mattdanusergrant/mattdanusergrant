@@ -38,7 +38,9 @@ async function fromStooq(s) {
 }
 
 async function fromYahoo(s) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s.yahoo)}?range=max&interval=1d`;
+  // Explicit dates, not range=max, which can come back as monthly bars on long histories.
+  const now = Math.floor(Date.now() / 1000);
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s.yahoo)}?period1=0&period2=${now}&interval=1d`;
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) throw new Error(`yahoo ${s.yahoo}: HTTP ${res.status}`);
   const doc = await res.json();
